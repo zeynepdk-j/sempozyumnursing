@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAÜ Sempozyum Katılım Belgesi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* İsmin belgedeki fontuna yakın bir stil */
+        #isim-yeri {
+            font-family: 'Times New Roman', serif;
+            color: #1e40af; /* Lacivert tonu */
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body class="bg-slate-200 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white p-6 rounded-2xl shadow-2xl w-full max-w-xl text-center border-t-8 border-blue-800">
+        <img src="https://upload.wikimedia.org/wikipedia/tr/b/b3/Pamukkale_%C3%9Cniversitesi_Logosu.png" alt="PAÜ Logo" class="w-20 mx-auto mb-4">
+        <h1 class="text-xl font-bold text-gray-800 mb-2">Sempozyum Belge Sistemi</h1>
+        <p class="text-sm text-gray-500 mb-6">Lütfen belgede görünmesini istediğiniz ismi yazınız.</p>
+        
+        <input type="text" id="userName" placeholder="Ad Soyad" 
+            class="w-full p-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-600 text-center text-lg mb-4">
+
+        <button onclick="belgeyiHazirla()" 
+            class="w-full bg-blue-800 hover:bg-blue-900 text-white font-bold py-3 rounded-lg transition-all shadow-md mb-6">
+            BELGE OLUŞTUR
+        </button>
+
+        <div id="sertifika-dis-cerceve" class="hidden overflow-x-auto bg-gray-50 p-2 rounded border">
+            <div id="sertifika-alani" style="width: 1000px; position: relative; display: inline-block;">
+                <img src="Katilim_Belgesi.jpg" alt="Sertifika" style="width: 100%; display: block;">
+                
+                <div id="isim-yeri" class="absolute w-full text-center" style="top: 35%; left: 0; font-size: 42px; font-weight: bold;">
+                    </div>
+            </div>
+            
+            <button onclick="indirPDF()" 
+                class="mt-4 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg shadow-lg">
+                Hemen İndir (PDF)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function belgeyiHazirla() {
+            const isim = document.getElementById('userName').value;
+            if (isim.trim().length < 3) {
+                alert("Lütfen geçerli bir isim yazın!");
+                return;
+            }
+
+            document.getElementById('isim-yeri').innerText = isim;
+            document.getElementById('sertifika-dis-cerceve').classList.remove('hidden');
+            
+            // Kullanıcıyı önizlemeye kaydır
+            setTimeout(() => {
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }, 100);
+        }
+
+        async function indirPDF() {
+            const { jsPDF } = window.jspdf;
+            const element = document.getElementById('sertifika-alani');
+            const isim = document.getElementById('userName').value;
+
+            // Yüksek kalite için scale: 3 yapıyoruz
+            const canvas = await html2canvas(element, { scale: 3, useCORS: true });
+            const imgData = canvas.toDataURL('image/jpeg', 1.0);
+
+            const pdf = new jsPDF('l', 'mm', 'a4');
+            const width = pdf.internal.pageSize.getWidth();
+            const height = pdf.internal.pageSize.getHeight();
+
+            pdf.addImage(imgData, 'JPEG', 0, 0, width, height);
+            pdf.save(`Katilim_Belgesi_${isim}.pdf`);
+        }
+    </script>
+
+</body>
+</html>
